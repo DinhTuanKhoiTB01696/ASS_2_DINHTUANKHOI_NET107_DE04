@@ -1,0 +1,46 @@
+﻿@{
+    ViewData["Title"] = "Trang chủ - Hệ thống quản lý đơn hàng";
+}
+
+<div class="text-center mt-5">
+    <h1 class="display-3">Chào mừng đến với hệ thống đặt hàng</h1>
+    <p class="lead mt-4">Quản lý đơn hàng dễ dàng - Đặt hàng nhanh chóng</p>
+
+    @if (Context.Session.GetString("USERNAME") == null)
+    {
+        <div class="mt-5">
+            <a asp-controller="Order" asp-action="Create" class="btn btn-success btn-lg px-5 py-3 mx-2">
+                <i class="fas fa-shopping-cart"></i> Đặt hàng ngay (không cần đăng nhập)
+            </a>
+            <br /><br />
+            <a asp-controller="Auth" asp-action="Login" class="btn btn-primary btn-lg px-5 py-3 mx-2">
+                Đăng nhập
+            </a>
+            <a asp-controller="Auth" asp-action="Register" class="btn btn-outline-primary btn-lg px-5 py-3 mx-2">
+                Đăng ký tài khoản
+            </a>
+        </div>
+        <p class="mt-4 text-muted">Bạn có thể đặt hàng mà không cần đăng ký!</p>
+    }
+    else
+    {
+        @if (Context.Session.GetString("ROLE") == "Admin")
+        {
+            <div class="mt-5">
+                <h3>Chào Admin <strong>@Context.Session.GetString("USERNAME")</strong>!</h3>
+                <a asp-controller="Admin" asp-action="Index" class="btn btn-warning btn-lg px-5 py-3 mt-3">
+                    <i class="fas fa-cogs"></i> Vào trang quản trị
+                </a>
+            </div>
+        }
+        else
+        {
+            <div class="mt-5">
+                <h3>Xin chào <strong>@Context.Session.GetString("USERNAME")</strong>!</h3>
+                <a asp-controller="Order" asp-action="Create" class="btn btn-success btn-lg px-5 py-3 mt-3">
+                    <i class="fas fa-shopping-cart"></i> Tiếp tục đặt hàng
+                </a>
+            </div>
+        }
+    }
+</div>

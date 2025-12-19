@@ -1,0 +1,50 @@
+﻿@model ThiDe4_DinhTuanKhoi.Models.Order
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card shadow-lg">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">Chỉnh sửa đơn hàng #@Model.Id</h4>
+                </div>
+                <div class="card-body p-5">
+                    <form asp-action="Edit" method="post">
+                        <input type="hidden" asp-for="Id" />
+
+                        <div class="mb-4">
+                            <label asp-for="CustomerName" class="form-label fw-bold">Tên khách hàng</label>
+                            <input asp-for="CustomerName" class="form-control form-control-lg" />
+                            <span asp-validation-for="CustomerName" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-4">
+                            <label asp-for="TotalAmount" class="form-label fw-bold">Tổng tiền (đ)</label>
+                            <input asp-for="TotalAmount" class="form-control form-control-lg text-end fw-bold" />
+                            <span asp-validation-for="TotalAmount" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">Ngày đặt hàng</label>
+                            <div class="form-control bg-light">
+                                @Model.OrderDate.ToString("dd/MM/yyyy HH:mm")
+                            </div>
+                        </div>
+
+                        <div class="text-center">
+                            <button type="submit" class="btn btn-success btn-lg px-5">
+                                <i class="bi bi-save"></i> Lưu thay đổi
+                            </button>
+                            <a asp-action="Index" class="btn btn-outline-secondary btn-lg px-5 ms-3">
+                                Quay lại
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

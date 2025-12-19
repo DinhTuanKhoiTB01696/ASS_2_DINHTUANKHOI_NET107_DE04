@@ -1,0 +1,33 @@
+﻿@model ThiDe4_DinhTuanKhoi.Models.User
+<h2 class="text-center">Đăng ký tài khoản</h2>
+
+@if (!ViewData.ModelState.IsValid)
+{
+    <div class="alert alert-danger">
+        <ul>
+            @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+            {
+                <li>@error.ErrorMessage</li>
+            }
+        </ul>
+    </div>
+}
+
+<form asp-action="Register" method="post">
+    <div class="mb-3">
+        <label>Username</label>
+        <input asp-for="Username" class="form-control" />
+        <span asp-validation-for="Username" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label>Password</label>
+        <input asp-for="Password" type="password" class="form-control" />
+        <span asp-validation-for="Password" class="text-danger"></span>
+    </div>
+    <button type="submit" class="btn btn-primary">Đăng ký</button>
+</form>
+<a asp-action="Login">Đã có tài khoản? Đăng nhập</a>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

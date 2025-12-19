@@ -1,0 +1,169 @@
+﻿@model ThiDe4_DinhTuanKhoi.Models.Order
+@{
+    var products = new List<(int Id, string Name, decimal Price, string Image)>
+    {
+        (1, "Laptop Dell Inspiron", 15000000, "Laptop_dell_inspiron.jpg"),
+        (2, "iPhone 15 Pro", 28000000, "Ip15.jpg"),
+        (3, "Tai nghe AirPods Pro", 6000000, "ApP2.jpg"),
+        (4, "Chuột không dây Logitech", 800000, "logitech.jpg")
+    };
+
+    var json = ViewContext.HttpContext.Session.GetString("CART");
+    var cart = string.IsNullOrEmpty(json)
+        ? new Dictionary<int, int>()
+        : System.Text.Json.JsonSerializer.Deserialize<Dictionary<int, int>>(json)!;
+
+    decimal total = cart.Sum(item => products.FirstOrDefault(p => p.Id == item.Key).Price * item.Value);
+    int totalItems = cart.Sum(x => x.Value);
+
+    string username = Context.Session.GetString("USERNAME") ?? "";
+    string defaultName = string.IsNullOrEmpty(username) ? "" : username;
+}
+
+<div class="container my-5">
+    <h1 class="text-center mb-5 fw-bold display-4">Đặt hàng</h1>
+
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div class="alert alert-danger rounded shadow-sm">
+            <strong>Vui lòng sửa các lỗi sau:</strong>
+            <ul class="mb-0 mt-2">
+                @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                {
+                    <li>@error.ErrorMessage</li>
+                }
+            </ul>
+        </div>
+    }
+
+    <!-- Phần chọn sản phẩm - Card grid đẹp -->
+    <h3 class="mb-4 text-primary fw-bold">Chọn sản phẩm</h3>
+    <div class="row g-4">
+        @foreach (var p in products)
+        {
+            int qtyInCart = cart.ContainsKey(p.Id) ? cart[p.Id] : 0;
+            <div class="col-md-6 col-lg-3">
+                <div class="card h-100 shadow hover-shadow transition border-0">
+                    <img src="~/images/@p.Image" class="card-img-top p-3" style="height: 200px; object-fit: contain; background: #f8f9fa;" alt="@p.Name">
+                    <div class="card-body d-flex flex-column">
+                        <h5 class="card-title fw-bold">@p.Name</h5>
+                        <p class="card-text text-danger fs-4 fw-bold">@p.Price.ToString("N0") đ</p>
+                        <p class="text-muted mt-auto">Đã chọn: <strong class="text-primary">@qtyInCart</strong></p>
+                        <div class="d-grid gap-2 mt-3">
+                            <a asp-action="AddToCart" asp-route-id="@p.Id" asp-route-qty="1" class="btn btn-outline-success btn-sm">+1 vào giỏ</a>
+                            <a asp-action="AddToCart" asp-route-id="@p.Id" asp-route-qty="5" class="btn btn-success btn-sm">+5 vào giỏ</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    <!-- Phần giỏ hàng - Card lớn với bảng đẹp -->
+    @if (cart.Any())
+    {
+        <div class="card shadow-lg mt-5 border-0">
+            <div class="card-header bg-primary text-white text-center py-3">
+                <h3 class="mb-0 fw-bold">Giỏ hàng (@totalItems sản phẩm)</h3>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0 align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="ps-4">Sản phẩm</th>
+                                <th class="text-end">Giá</th>
+                                <th class="text-center">Số lượng</th>
+                                <th class="text-end">Thành tiền</th>
+                                <th class="text-center">Xóa</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in cart)
+                            {
+                                var p = products.FirstOrDefault(x => x.Id == item.Key);
+                                if (p.Id == 0) continue;
+                                decimal thanhTien = p.Price * item.Value;
+                                <tr>
+                                    <td class="ps-4 fw-bold">@p.Name</td>
+                                    <td class="text-end text-muted">@p.Price.ToString("N0") đ</td>
+                                    <td class="text-center">
+                                        <form asp-action="UpdateQuantity" method="post" class="d-inline">
+                                            <input type="hidden" name="id" value="@item.Key" />
+                                            <input type="number" name="qty" value="@item.Value" min="1" max="99" class="form-control d-inline-block text-center" style="width:100px;" />
+                                            <button type="submit" class="btn btn-outline-info btn-sm ms-2">Cập nhật</button>
+                                        </form>
+                                    </td>
+                                    <td class="text-end fw-bold text-success fs-5">@thanhTien.ToString("N0") đ</td>
+                                    <td class="text-center">
+                                        <a asp-action="RemoveFromCart" asp-route-id="@item.Key" class="btn btn-danger btn-sm">Xóa</a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="card-footer bg-success text-white text-center py-4">
+                <h2 class="mb-0 fw-bold">Tổng tiền: @total.ToString("N0") đ</h2>
+            </div>
+        </div>
+
+        <div class="text-end mt-3">
+            <a asp-action="ClearCart" class="btn btn-outline-danger btn-lg">Xóa toàn bộ giỏ hàng</a>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-info text-center mt-5 py-5 fs-3">
+            Giỏ hàng đang trống. Hãy chọn sản phẩm bên trên nhé!
+        </div>
+    }
+
+    <!-- Phần thông tin khách hàng & đặt hàng -->
+    <div class="card shadow mt-5 border-0">
+        <div class="card-header bg-dark text-white">
+            <h4 class="mb-0">Thông tin khách hàng</h4>
+        </div>
+        <div class="card-body">
+            <form asp-action="Create" method="post">
+                <div class="row">
+                    <div class="col-md-8">
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">Tên khách hàng <span class="text-danger">*</span></label>
+                            <input asp-for="CustomerName" class="form-control form-control-lg" value="@defaultName" placeholder="Nhập tên khách hàng" />
+                            <span asp-validation-for="CustomerName" class="text-danger"></span>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">Ngày đặt hàng</label>
+                            <input type="text" class="form-control form-control-lg bg-light" value="@DateTime.Today.ToString("dd/MM/yyyy")" readonly />
+                            <small class="text-muted">Chỉ đặt hàng trong ngày hôm nay</small>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="text-center mt-4">
+                    <button type="submit" class="btn btn-success btn-lg px-5 py-3 fs-4 fw-bold shadow">
+                        Đặt hàng ngay (@totalItems sản phẩm - @total.ToString("N0") đ)
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <style>
+        .hover-shadow {
+            transition: all 0.3s;
+        }
+
+            .hover-shadow:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 10px 20px rgba(0,0,0,0.1) !important;
+            }
+    </style>
+}

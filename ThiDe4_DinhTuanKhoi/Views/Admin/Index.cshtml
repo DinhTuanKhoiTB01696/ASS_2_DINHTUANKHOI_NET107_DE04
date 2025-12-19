@@ -1,0 +1,67 @@
+﻿@model List<ThiDe4_DinhTuanKhoi.Models.Order>
+
+<div class="container mt-4">
+    <h2 class="text-center mb-5 fw-bold">Quản lý đơn hàng</h2>
+
+    <!-- Filter ngày đẹp hơn -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <form method="get" class="row g-3 align-items-end">
+                <div class="col-md-4">
+                    <label class="form-label fw-bold">Từ ngày</label>
+                    <input type="date" name="start" class="form-control" />
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-bold">Đến ngày</label>
+                    <input type="date" name="end" class="form-control" />
+                </div>
+                <div class="col-md-4">
+                    <button type="submit" class="btn btn-primary w-100">Lọc đơn hàng</button>
+                </div>
+            </form>
+            <div class="text-center mt-3">
+                <a href="/Admin/Index" class="btn btn-outline-secondary">Xem tất cả đơn hàng</a>
+            </div>
+        </div>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info text-center p-5">
+            <h4>Chưa có đơn hàng nào trong hệ thống</h4>
+            <p>Hãy đăng nhập bằng tài khoản khách hàng và đặt ít nhất 1 đơn để kiểm tra chức năng.</p>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover table-bordered align-middle shadow-sm">
+                <thead class="table-dark">
+                    <tr>
+                        <th class="text-center">Mã đơn</th>
+                        <th class="text-center">Ngày đặt</th>
+                        <th>Khách hàng</th>
+                        <th class="text-end">Tổng tiền</th>
+                        <th class="text-center">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var o in Model)
+                    {
+                        <tr>
+                            <td class="text-center fw-bold">#@o.Id</td>
+                            <td class="text-center">@o.OrderDate.ToString("dd/MM/yyyy HH:mm")</td>
+                            <td>@o.CustomerName</td>
+                            <td class="text-end fw-bold text-danger">@string.Format("{0:N0}", o.TotalAmount) đ</td>
+                            <td class="text-center">
+                                <a asp-action="Edit" asp-route-id="@o.Id" class="btn btn-warning btn-sm">
+                                    <i class="bi bi-pencil"></i> Sửa mặt hàng 
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
